@@ -146,8 +146,8 @@ object OnlineSkinExtras {
             onDismissRequest = { if (!loading) onDismiss() },
             icon = { Icon(
                 painter = painterResource(id = R.drawable.ic_outline_cloud_download_24),
-                contentDescription = null
-                ) 
+                contentDescription = stringResource(R.string.fetch_skin)
+                )
             },
             title = { Text(stringResource(R.string.fetch_skin_title)) },
             text = {

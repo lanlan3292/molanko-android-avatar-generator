@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Molanko Avatar</string>
-    <string name="app_subtitle">Minecraft 皮膚 → 像素頭像</string>
+    <string name="app_subtitle">Minecraft 皮膚 生成 像素頭像</string>
     <string name="select_skin">選擇 Minecraft 皮膚開始</string>
     <string name="select_skin_hint">支援 64×64 / 64×32 標準皮膚</string>
     <string name="processing">處理中…</string>
@@ -48,4 +48,8 @@
     <string name="cancel">取消</string>
     <string name="fetch_rate_limited">請求過於頻繁</string>
     <string name="fetch_server_error">伺服器錯誤</string>
+    <string name="expand_options">展開選項</string>
+    <string name="collapse_options">收合選項</string>
+    <string name="state_on">開啟</string>
+    <string name="state_off">關閉</string>
 </resources>

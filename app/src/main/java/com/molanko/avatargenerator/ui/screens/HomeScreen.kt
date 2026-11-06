@@ -49,11 +49,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.draw.rotate
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.molanko.avatargenerator.R
@@ -243,21 +244,10 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
     }
 
     val scrollState = rememberScrollState()
-    val density = LocalDensity.current
-    val transitionPx = with(density) { 80.dp.toPx() }
-    val scrollRatio by remember {
-        derivedStateOf {
-            (scrollState.value / transitionPx).coerceIn(0f, 1f)
-        }
-    }
-    val topBarBgColor = lerp(
-        start = MaterialTheme.colorScheme.surface,
-        stop = MaterialTheme.colorScheme.surfaceContainer,
-        fraction = scrollRatio
-    )
-    val topBarElevation = (scrollRatio * 3).dp
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(scrollableState = scrollState)
 
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
@@ -267,8 +257,7 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                         Text(stringResource(R.string.app_subtitle), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = topBarBgColor),
-                modifier = Modifier
+                scrollBehavior = scrollBehavior
             )
         },
         floatingActionButton = {
@@ -366,19 +355,33 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) {
-                Column(modifier = Modifier.animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessLow)).padding(20.dp)) {
+                Column(modifier = Modifier.animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessLow))) {
+                    val optionsAction = stringResource(if (showOptions) R.string.collapse_options else R.string.expand_options)
                     Row(
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { showOptions = !showOptions }.padding(vertical = 4.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(24.dp))
+                            .clickable { showOptions = !showOptions }
+                            .semantics {
+                                role = Role.Button
+                                stateDescription = optionsAction
+                            }
+                            .padding(horizontal = 20.dp, vertical = 16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(stringResource(R.string.options), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        val rotation by animateFloatAsState(targetValue = if (showOptions) 180f else 0f,animationSpec = tween(300),label = "OptionsArrow")
-                        Text(text = "\u25BE", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        val rotation by animateFloatAsState(targetValue = if (showOptions) 180f else 0f)
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_rounded_keyboard_arrow_down),
+                            contentDescription = null,
+                            modifier = Modifier.rotate(rotation),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                     if (showOptions) {
-                        Column {
-                            Spacer(Modifier.height(16.dp))
+                        Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp)) {
+                            Spacer(Modifier.height(4.dp))
                             Text(stringResource(R.string.outline_radius), style = MaterialTheme.typography.labelLarge)
                             val options = listOf("0", "1", "2")
                             FlowRow(
@@ -459,8 +462,10 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                             "#FB8C00" to R.string.color_FB8C00,
                                             "#8E24AA" to R.string.color_8E24AA,
                                             "#000000" to R.string.color_000000
-                                        ).forEach { (hex, _) ->
+                                        ).forEach { (hex, labelRes) ->
                                             val isSelected = averageColorHex.equals(hex, ignoreCase = true)
+                                            val colorName = stringResource(labelRes)
+                                            val selectedState = stringResource(if (isSelected) R.string.state_on else R.string.state_off)
                                             Box(
                                                 modifier = Modifier
                                                     .size(28.dp)
@@ -475,6 +480,11 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                                         averageColorHex = hex
                                                         autoAverage = false
                                                         triggerProcess()
+                                                    }
+                                                    .clearAndSetSemantics {
+                                                        role = Role.RadioButton
+                                                        contentDescription = colorName
+                                                        stateDescription = selectedState
                                                     }
                                             )
                                         }
@@ -530,13 +540,16 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState())) {
                                 FilterChip(selected = showOutlineCustom, onClick = { showOutlineCustom = true }, label = { Text(stringResource(R.string.custom), fontSize = 12.sp) })
                                 listOf("#E53935" to R.string.color_E53935, "#1E88E5" to R.string.color_1E88E5, "#43A047" to R.string.color_43A047, "#FB8C00" to R.string.color_FB8C00, "#8E24AA" to R.string.color_8E24AA, "#000000" to R.string.color_000000).forEach { (hex, label) ->
+                                    val selected = showOutlineCustom && outlineCustomHex.equals(hex, true)
+                                    val colorName = stringResource(label)
+                                    val selectedState = stringResource(if (selected) R.string.state_on else R.string.state_off)
                                     Box(
                                         modifier = Modifier
                                             .size(28.dp)
                                             .clip(CircleShape)
                                             .background(parseColorSafe(hex))
                                             .border(
-                                                width = if (showOutlineCustom && outlineCustomHex.equals(hex, true)) 2.dp else 0.dp,
+                                                width = if (selected) 2.dp else 0.dp,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 shape = CircleShape
                                             )
@@ -545,6 +558,11 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                                 outlinePreset = hex
                                                 showOutlineCustom = true
                                                 triggerProcess()
+                                            }
+                                            .clearAndSetSemantics {
+                                                role = Role.RadioButton
+                                                contentDescription = colorName
+                                                stateDescription = selectedState
                                             }
                                     )
                                 }
@@ -587,15 +605,25 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(top = 8.dp).horizontalScroll(rememberScrollState())) {
                                 FilterChip(selected = showBgCustom, onClick = { showBgCustom = true }, label = { Text(stringResource(R.string.custom), fontSize = 12.sp) })
-                                listOf("#E53935", "#1E88E5", "#43A047", "#FB8C00", "#8E24AA", "#000000").forEach { hex ->
+                                listOf(
+                                    "#E53935" to R.string.color_E53935,
+                                    "#1E88E5" to R.string.color_1E88E5,
+                                    "#43A047" to R.string.color_43A047,
+                                    "#FB8C00" to R.string.color_FB8C00,
+                                    "#8E24AA" to R.string.color_8E24AA,
+                                    "#000000" to R.string.color_000000
+                                ).forEach { (hex, label) ->
+                                    val selected = showBgCustom && bgCustomHex.equals(hex, true)
+                                    val colorName = stringResource(label)
+                                    val selectedState = stringResource(if (selected) R.string.state_on else R.string.state_off)
                                     Box(
                                         modifier = Modifier
                                             .size(28.dp)
                                             .clip(CircleShape)
                                             .background(parseColorSafe(hex))
                                             .border(
-                                                width = if (showBgCustom && bgCustomHex.equals(hex, true)) 2.dp else 1.dp,
-                                                color = if (showBgCustom && bgCustomHex.equals(hex, true)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                                                width = if (selected) 2.dp else 1.dp,
+                                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                                                 shape = CircleShape
                                             )
                                             .clickable {
@@ -603,6 +631,11 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                                 bgPreset = hex
                                                 showBgCustom = true
                                                 triggerProcess()
+                                            }
+                                            .clearAndSetSemantics {
+                                                role = Role.RadioButton
+                                                contentDescription = colorName
+                                                stateDescription = selectedState
                                             }
                                     )
                                 }
@@ -633,21 +666,50 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                 }
                             }
                             Spacer(Modifier.height(16.dp))
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            val upscaleLabel = stringResource(R.string.upscale_48)
+                            val upscaleState = stringResource(if (upscale48) R.string.state_on else R.string.state_off)
+                            val fillLabel = stringResource(R.string.fill_background)
+                            val fillState = stringResource(if (fillBackground) R.string.state_on else R.string.state_off)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clearAndSetSemantics {
+                                        role = Role.Switch
+                                        contentDescription = upscaleLabel
+                                        stateDescription = upscaleState
+                                    }
+                                    .clickable { upscale48 = !upscale48; triggerProcess() },
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Text(stringResource(R.string.upscale_48), style = MaterialTheme.typography.bodyLarge)
-                                Switch(checked = upscale48, onCheckedChange = { upscale48 = it; triggerProcess() })
-                            }
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text(stringResource(R.string.fill_background), style = MaterialTheme.typography.bodyLarge)
-                                Switch(checked = fillBackground, onCheckedChange = { fillBackground = it; triggerProcess() })
+                                Switch(checked = upscale48, onCheckedChange = null)
                             }
                             Spacer(Modifier.height(12.dp))
-                            Text(stringResource(R.string.final_scale, scale.roundToInt()), style = MaterialTheme.typography.labelLarge)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clearAndSetSemantics {
+                                        role = Role.Switch
+                                        contentDescription = fillLabel
+                                        stateDescription = fillState
+                                    }
+                                    .clickable { fillBackground = !fillBackground; triggerProcess() },
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(stringResource(R.string.fill_background), style = MaterialTheme.typography.bodyLarge)
+                                Switch(checked = fillBackground, onCheckedChange = null)
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            val scaleLabel = stringResource(R.string.final_scale, scale.roundToInt())
+                            Text(scaleLabel, style = MaterialTheme.typography.labelLarge)
                             Slider(
                                 value = scale,
                                 onValueChange = { scale = it },
                                 valueRange = 1f..50f,
-                                steps = 48
+                                steps = 48,
+                                modifier = Modifier.semantics { contentDescription = scaleLabel }
                             )
                             Spacer(Modifier.height(8.dp))
                             FilledTonalButton(

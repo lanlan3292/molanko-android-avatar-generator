@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Molanko Avatar</string>
-    <string name="app_subtitle">Minecraft skin → pixel avatar</string>
+    <string name="app_subtitle">Minecraft skin generate pixel avatar</string>
     <string name="select_skin">Select a Minecraft skin to start</string>
     <string name="select_skin_hint">Supports 64×64 / 64×32 standard skins</string>
     <string name="processing">Processing…</string>
@@ -54,4 +54,8 @@
     <string name="color_FB8C00">Orange</string>
     <string name="color_8E24AA">Purple</string>
     <string name="color_000000">Black</string>
+    <string name="expand_options">Expand options</string>
+    <string name="collapse_options">Collapse options</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
 </resources>
