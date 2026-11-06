@@ -9,6 +9,10 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -50,6 +54,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.draw.rotate
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.molanko.avatargenerator.R
 import com.molanko.avatargenerator.online.OnlineSkinExtras
@@ -361,20 +366,17 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
+                Column(modifier = Modifier.animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessLow)).padding(20.dp)) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().clickable { showOptions = !showOptions },
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { showOptions = !showOptions }.padding(vertical = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(stringResource(R.string.options), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text(if (showOptions) "\u25BE" else "\u25B8", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        val rotation by animateFloatAsState(targetValue = if (showOptions) 180f else 0f,animationSpec = tween(300),label = "OptionsArrow")
+                        Text(text = "\u25BE", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    AnimatedVisibility(
-                        visible = showOptions,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically()
-                    ) {
+                    if (showOptions) {
                         Column {
                             Spacer(Modifier.height(16.dp))
                             Text(stringResource(R.string.outline_radius), style = MaterialTheme.typography.labelLarge)
@@ -395,7 +397,7 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                                 triggerProcess()
                                             }
                                         },
-                                        colors = ToggleButtonDefaults.toggleButtonColors(
+                                        colors = ToggleButtonDefaults.colors(
                                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                             checkedContainerColor = MaterialTheme.colorScheme.primary,
