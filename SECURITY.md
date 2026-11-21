@@ -1,5 +1,7 @@
 # Safety Policy
 
+[简体中文](./SECURITY.zh-CN.md)
+
 When using the online services provided by this software, users must comply with the laws and regulations applicable in their respective jurisdictions, as well as the terms of service, privacy policies, security guidelines, and intellectual property policies of relevant platforms, online service providers, and hosting service providers.
 
 This software generates avatars based on Minecraft skins. When using Minecraft-related names, assets, character designs, or other intellectual property, users must comply with the relevant agreements and usage guidelines published by Mojang Studios and Microsoft, including but not limited to:

@@ -1,5 +1,7 @@
 # Accessibility Statement
 
+[简体中文](./ACCESSIBILITY.zh-CN.md)
+
 This statement describes the accessibility features currently supported by the app and available ways to use them.
 
 ## Supported Accessibility Features
