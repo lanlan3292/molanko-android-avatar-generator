@@ -21,6 +21,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -52,9 +54,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.draw.rotate
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.molanko.avatargenerator.R
@@ -357,20 +358,29 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
             ) {
                 Column(modifier = Modifier.animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessLow))) {
                     val optionsAction = stringResource(if (showOptions) R.string.collapse_options else R.string.expand_options)
+                    val optionsLabel = stringResource(R.string.options) + ", " + optionsAction
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(24.dp))
-                            .clickable { showOptions = !showOptions }
-                            .semantics {
-                                role = Role.Button
-                                stateDescription = optionsAction
-                            }
+                            .toggleable(
+                                value = showOptions,
+                                role = Role.Button,
+                                onValueChange = { showOptions = it }
+                            )
                             .padding(horizontal = 20.dp, vertical = 16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(stringResource(R.string.options), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            stringResource(R.string.options),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.clearAndSetSemantics {
+                                heading()
+                                contentDescription = optionsLabel
+                            }
+                        )
                         val rotation by animateFloatAsState(targetValue = if (showOptions) 180f else 0f)
                         Icon(
                             painter = painterResource(id = R.drawable.ic_rounded_keyboard_arrow_down),
@@ -411,7 +421,7 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                             options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                                             else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                                         },
-                                        modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
+                                        modifier = Modifier.weight(1f),
                                     ) {
                                         Text(label)
                                     }
@@ -465,7 +475,6 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                         ).forEach { (hex, labelRes) ->
                                             val isSelected = averageColorHex.equals(hex, ignoreCase = true)
                                             val colorName = stringResource(labelRes)
-                                            val selectedState = stringResource(if (isSelected) R.string.state_on else R.string.state_off)
                                             Box(
                                                 modifier = Modifier
                                                     .size(28.dp)
@@ -476,16 +485,16 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                                         color = MaterialTheme.colorScheme.primary,
                                                         shape = CircleShape
                                                     )
-                                                    .clickable {
-                                                        averageColorHex = hex
-                                                        autoAverage = false
-                                                        triggerProcess()
-                                                    }
-                                                    .clearAndSetSemantics {
-                                                        role = Role.RadioButton
-                                                        contentDescription = colorName
-                                                        stateDescription = selectedState
-                                                    }
+                                                    .semantics { contentDescription = colorName }
+                                                    .selectable(
+                                                        selected = isSelected,
+                                                        role = Role.RadioButton,
+                                                        onClick = {
+                                                            averageColorHex = hex
+                                                            autoAverage = false
+                                                            triggerProcess()
+                                                        }
+                                                    )
                                             )
                                         }
                                     }
@@ -542,7 +551,6 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                 listOf("#E53935" to R.string.color_E53935, "#1E88E5" to R.string.color_1E88E5, "#43A047" to R.string.color_43A047, "#FB8C00" to R.string.color_FB8C00, "#8E24AA" to R.string.color_8E24AA, "#000000" to R.string.color_000000).forEach { (hex, label) ->
                                     val selected = showOutlineCustom && outlineCustomHex.equals(hex, true)
                                     val colorName = stringResource(label)
-                                    val selectedState = stringResource(if (selected) R.string.state_on else R.string.state_off)
                                     Box(
                                         modifier = Modifier
                                             .size(28.dp)
@@ -553,17 +561,17 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                                 color = MaterialTheme.colorScheme.primary,
                                                 shape = CircleShape
                                             )
-                                            .clickable {
-                                                outlineCustomHex = hex
-                                                outlinePreset = hex
-                                                showOutlineCustom = true
-                                                triggerProcess()
-                                            }
-                                            .clearAndSetSemantics {
-                                                role = Role.RadioButton
-                                                contentDescription = colorName
-                                                stateDescription = selectedState
-                                            }
+                                            .semantics { contentDescription = colorName }
+                                            .selectable(
+                                                selected = selected,
+                                                role = Role.RadioButton,
+                                                onClick = {
+                                                    outlineCustomHex = hex
+                                                    outlinePreset = hex
+                                                    showOutlineCustom = true
+                                                    triggerProcess()
+                                                }
+                                            )
                                     )
                                 }
                             }
@@ -615,7 +623,6 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                 ).forEach { (hex, label) ->
                                     val selected = showBgCustom && bgCustomHex.equals(hex, true)
                                     val colorName = stringResource(label)
-                                    val selectedState = stringResource(if (selected) R.string.state_on else R.string.state_off)
                                     Box(
                                         modifier = Modifier
                                             .size(28.dp)
@@ -626,17 +633,17 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                                 color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                                                 shape = CircleShape
                                             )
-                                            .clickable {
-                                                bgCustomHex = hex
-                                                bgPreset = hex
-                                                showBgCustom = true
-                                                triggerProcess()
-                                            }
-                                            .clearAndSetSemantics {
-                                                role = Role.RadioButton
-                                                contentDescription = colorName
-                                                stateDescription = selectedState
-                                            }
+                                            .semantics { contentDescription = colorName }
+                                            .selectable(
+                                                selected = selected,
+                                                role = Role.RadioButton,
+                                                onClick = {
+                                                    bgCustomHex = hex
+                                                    bgPreset = hex
+                                                    showBgCustom = true
+                                                    triggerProcess()
+                                                }
+                                            )
                                     )
                                 }
                             }
@@ -666,50 +673,50 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                 }
                             }
                             Spacer(Modifier.height(16.dp))
-                            val upscaleLabel = stringResource(R.string.upscale_48)
-                            val upscaleState = stringResource(if (upscale48) R.string.state_on else R.string.state_off)
-                            val fillLabel = stringResource(R.string.fill_background)
-                            val fillState = stringResource(if (fillBackground) R.string.state_on else R.string.state_off)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clearAndSetSemantics {
-                                        role = Role.Switch
-                                        contentDescription = upscaleLabel
-                                        stateDescription = upscaleState
-                                    }
-                                    .clickable { upscale48 = !upscale48; triggerProcess() },
+                                    .toggleable(
+                                        value = upscale48,
+                                        role = Role.Switch,
+                                        onValueChange = { upscale48 = it; triggerProcess() }
+                                    ),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(stringResource(R.string.upscale_48), style = MaterialTheme.typography.bodyLarge)
-                                Switch(checked = upscale48, onCheckedChange = null)
+                                Switch(
+                                    checked = upscale48,
+                                    onCheckedChange = null,
+                                    modifier = Modifier.clearAndSetSemantics { }
+                                )
                             }
                             Spacer(Modifier.height(12.dp))
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clearAndSetSemantics {
-                                        role = Role.Switch
-                                        contentDescription = fillLabel
-                                        stateDescription = fillState
-                                    }
-                                    .clickable { fillBackground = !fillBackground; triggerProcess() },
+                                    .toggleable(
+                                        value = fillBackground,
+                                        role = Role.Switch,
+                                        onValueChange = { fillBackground = it; triggerProcess() }
+                                    ),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(stringResource(R.string.fill_background), style = MaterialTheme.typography.bodyLarge)
-                                Switch(checked = fillBackground, onCheckedChange = null)
+                                Switch(
+                                    checked = fillBackground,
+                                    onCheckedChange = null,
+                                    modifier = Modifier.clearAndSetSemantics { }
+                                )
                             }
                             Spacer(Modifier.height(12.dp))
-                            val scaleLabel = stringResource(R.string.final_scale, scale.roundToInt())
-                            Text(scaleLabel, style = MaterialTheme.typography.labelLarge)
+                            Text(stringResource(R.string.final_scale, scale.roundToInt()), style = MaterialTheme.typography.labelLarge)
                             Slider(
                                 value = scale,
                                 onValueChange = { scale = it },
                                 valueRange = 1f..50f,
-                                steps = 48,
-                                modifier = Modifier.semantics { contentDescription = scaleLabel }
+                                steps = 48
                             )
                             Spacer(Modifier.height(8.dp))
                             FilledTonalButton(

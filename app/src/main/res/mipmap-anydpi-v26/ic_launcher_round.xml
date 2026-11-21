@@ -6,4 +6,9 @@
             android:inset="15%"
             android:drawable="@drawable/ic_launcher_foreground"/>
     </foreground>
+    <monochrome>
+        <inset
+            android:inset="15%"
+            android:drawable="@drawable/ic_launcher_monochrome"/>
+    </monochrome>
 </adaptive-icon>
