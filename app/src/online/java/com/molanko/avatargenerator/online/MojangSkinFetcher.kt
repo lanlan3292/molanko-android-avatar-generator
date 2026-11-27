@@ -16,12 +16,18 @@ import java.net.URLEncoder
 import java.util.UUID
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
+import org.conscrypt.Conscrypt
 
 /**
  * Fetches a Minecraft skin PNG via Mojang session / profile APIs.
  * Accepts a player name or UUID (with or without dashes).
  */
 object MojangSkinFetcher {
+    private val tlsSocketFactory by lazy {
+        SSLContext.getInstance("TLS", Conscrypt.newProvider()).apply {
+            init(null, null, null)
+        }.socketFactory
+    }
 
     data class Result(
         val bitmap: Bitmap,
@@ -29,13 +35,13 @@ object MojangSkinFetcher {
         val uuid: String
     )
 
-    sealed class FetchError(message: String) : Exception(message) {
+    sealed class FetchError(message: String, cause: Throwable? = null) : Exception(message, cause) {
         class InvalidInput : FetchError("Invalid username or UUID")
         class PlayerNotFound : FetchError("Player not found")
         class NoSkin : FetchError("No skin texture on profile")
         class RateLimited : FetchError("Mojang API rate limit exceeded. Please try again later")
         class ServerError(code: Int) : FetchError("Mojang server error: HTTP $code")
-        class Network(val detail: String, cause: Throwable? = null) : FetchError(detail)
+        class Network(val detail: String, cause: Throwable? = null) : FetchError(detail, cause)
     }
 
     suspend fun fetch(usernameOrUuid: String): Result = withContext(Dispatchers.IO) {
@@ -189,9 +195,7 @@ object MojangSkinFetcher {
             setRequestProperty("Accept", "application/json, image/png, */*")
         }
         if (conn is HttpsURLConnection) {
-            conn.sslSocketFactory = SSLContext.getInstance("TLSv1.2").apply {
-                init(null, null, null)
-            }.socketFactory
+            conn.sslSocketFactory = tlsSocketFactory
         }
 
         currentCoroutineContext().job.invokeOnCompletion {

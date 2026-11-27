@@ -86,18 +86,25 @@ object OnlineSkinExtras {
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: MojangSkinFetcher.FetchError) {
-                        status.setText(
-                            when (e) {
-                                is MojangSkinFetcher.FetchError.InvalidInput -> R.string.fetch_invalid
-                                is MojangSkinFetcher.FetchError.PlayerNotFound -> R.string.fetch_not_found
-                                is MojangSkinFetcher.FetchError.NoSkin -> R.string.fetch_no_skin
-                                is MojangSkinFetcher.FetchError.Network -> R.string.fetch_network
-                                is MojangSkinFetcher.FetchError.RateLimited -> R.string.fetch_rate_limited
-                                is MojangSkinFetcher.FetchError.ServerError -> R.string.fetch_server_error
+                        when (e) {
+                            is MojangSkinFetcher.FetchError.InvalidInput ->
+                                status.setText(R.string.fetch_invalid)
+                            is MojangSkinFetcher.FetchError.PlayerNotFound ->
+                                status.setText(R.string.fetch_not_found)
+                            is MojangSkinFetcher.FetchError.NoSkin ->
+                                status.setText(R.string.fetch_no_skin)
+                            is MojangSkinFetcher.FetchError.Network -> {
+                                android.util.Log.e("MojangSkin", "Network error: ${e.detail}", e)
+                                status.text =
+                                    "${activity.getString(R.string.fetch_network)}\n${e.detail.take(300)}"
                             }
-                        )
+                            is MojangSkinFetcher.FetchError.RateLimited ->
+                                status.setText(R.string.fetch_rate_limited)
+                            is MojangSkinFetcher.FetchError.ServerError ->
+                                status.setText(R.string.fetch_server_error)
+                        }
                     } catch (e: Exception) {
-                        status.setText(R.string.fetch_network)
+                        status.text = "${activity.getString(R.string.fetch_network)}\n${e.javaClass.simpleName}: ${e.message.orEmpty()}"
                         android.util.Log.e("MojangSkin", "Unexpected skin fetch failure", e)
                     } finally {
                         if (dialog.isShowing) {
