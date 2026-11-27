@@ -17,6 +17,7 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -62,6 +63,7 @@ class MainActivity : Activity() {
     private lateinit var preview: ImageView
     private lateinit var emptyPreview: TextView
     private lateinit var progress: ProgressBar
+    private lateinit var savingStatus: TextView
     private lateinit var saveButton: Button
     private lateinit var regenerateButton: Button
     private lateinit var scaleLabel: TextView
@@ -151,12 +153,16 @@ class MainActivity : Activity() {
         saveButton.isEnabled = false
         actions.addView(saveButton, weightedParams())
         content.addView(actions, marginParams(bottom = 12))
+        savingStatus = textView(R.string.saving_hint, 14f, false).apply {
+            visibility = View.GONE
+        }
+        content.addView(savingStatus, matchWidthParams(bottom = 8))
 
         val optionsPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
         val optionsToggle = Button(this).apply {
-            text = getString(R.string.options)
+            text = getString(R.string.collapse_options)
             setOnClickListener {
                 optionsPanel.visibility =
                     if (optionsPanel.visibility == View.VISIBLE) View.GONE else View.VISIBLE
@@ -415,7 +421,8 @@ class MainActivity : Activity() {
     }
 
     private fun updateProgress() {
-        progress.visibility = if (isProcessing) View.VISIBLE else View.GONE
+        progress.visibility = if (isProcessing || isSaving) View.VISIBLE else View.GONE
+        savingStatus.visibility = if (isSaving) View.VISIBLE else View.GONE
         regenerateButton.isEnabled = sourceBitmap != null && !isProcessing
         saveButton.isEnabled = resultBitmap != null && !isProcessing && !isSaving
     }
@@ -510,9 +517,13 @@ class MainActivity : Activity() {
             row.addView(Button(this).apply {
                 text = getString(label)
                 setOnClickListener { onSelected(hex) }
-            }, LinearLayout.LayoutParams(0, dp(48), 1f))
+            }, LinearLayout.LayoutParams(dp(72), dp(48)))
         }
-        parent.addView(row, matchWidthParams(top = 4))
+        val horizontalScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(row)
+        }
+        parent.addView(horizontalScroll, matchWidthParams(top = 4))
     }
 
     private fun colorPalette() = listOf(

@@ -6,8 +6,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MolankoAvatarGenerator"
-        >
+        android:theme="@style/Theme.MolankoAvatarGenerator">
         <activity
             android:name=".MainActivity"
             android:exported="true"
