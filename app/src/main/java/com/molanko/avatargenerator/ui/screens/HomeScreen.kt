@@ -44,9 +44,11 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
@@ -381,7 +383,10 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                 contentDescription = optionsLabel
                             }
                         )
-                        val rotation by animateFloatAsState(targetValue = if (showOptions) 180f else 0f)
+                        val rotationDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+                        val rotation by animateFloatAsState(
+                            targetValue = if (showOptions) 180f * rotationDirection else 0f
+                        )
                         Icon(
                             painter = painterResource(id = R.drawable.ic_rounded_keyboard_arrow_down),
                             contentDescription = null,
