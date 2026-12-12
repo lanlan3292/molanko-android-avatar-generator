@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.rotate
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.lanlan3292.material3.extension.ExpandableCard
 import com.molanko.avatargenerator.R
 import com.molanko.avatargenerator.online.OnlineSkinExtras
 import com.molanko.avatargenerator.processing.TextureProcessor
@@ -353,49 +354,12 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                 }
             }
 
-            Card(
-                modifier = Modifier.sizeIn(maxWidth = 500.dp).fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+            ExpandableCard(
+                title = stringResource(R.string.options),
+                expanded = showOptions,
+                onExpandedChange = { showOptions = it },
+                modifier = Modifier.sizeIn(maxWidth = 500.dp).fillMaxWidth()
             ) {
-                Column(modifier = Modifier.animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessLow))) {
-                    val optionsAction = stringResource(if (showOptions) R.string.collapse_options else R.string.expand_options)
-                    val optionsLabel = stringResource(R.string.options) + ", " + optionsAction
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(24.dp))
-                            .toggleable(
-                                value = showOptions,
-                                role = Role.Button,
-                                onValueChange = { showOptions = it }
-                            )
-                            .padding(horizontal = 20.dp, vertical = 16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            stringResource(R.string.options),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.clearAndSetSemantics {
-                                heading()
-                                contentDescription = optionsLabel
-                            }
-                        )
-                        val rotationDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
-                        val rotation by animateFloatAsState(
-                            targetValue = if (showOptions) 180f * rotationDirection else 0f
-                        )
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_rounded_keyboard_arrow_down),
-                            contentDescription = null,
-                            modifier = Modifier.rotate(rotation),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    if (showOptions) {
-                        Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp)) {
                             Spacer(Modifier.height(4.dp))
                             Text(stringResource(R.string.outline_radius), style = MaterialTheme.typography.labelLarge)
                             val options = listOf("0", "1", "2")
@@ -733,9 +697,6 @@ fun HomeScreen(vm: AvatarViewModel = viewModel()) {
                                 Spacer(Modifier.width(8.dp))
                                 Text(stringResource(R.string.regenerate))
                             }
-                        }
-                    }
-                }
             }
             Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars.add(WindowInsets(bottom = 180.dp))))
         }
